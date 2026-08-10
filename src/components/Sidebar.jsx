@@ -1,4 +1,4 @@
-function Sidebar(){
+/*function Sidebar(){
 <aside>
     <nav>
         <ul>
@@ -12,3 +12,7 @@ function Sidebar(){
 
 //exportanod a função
 export default Sidebar
+*/
+
+
+<a href="#" className="flex items-center gap-4 text-zinc-400 "> </a>
