@@ -61,10 +61,15 @@ function App () {
         <main className="flex-1 bg-zinc-900 rounded-lg m-2 p-6 overflow-y-auto">
           <h2 className="text-2xl font-bold mb-6">Boa tarde!</h2>
           <p className="text-zinc-400">Seus álbuns serão exibidos aqui!</p>
-          <header className="sticky top-0 z-10 bg-zinc-900/90 p-4 flex item-center justi">
+          <Header className="sticky top-0 z-10 bg-zinc-900/90 p-4 flex item-center justi">
 
-          </header>
+          </Header>
+          <Player />
 
+          <ProfileBadge />
+          <PlaylistGrid />
+
+        <Sidebar />
         </main>
       </div>
 
@@ -73,3 +78,5 @@ function App () {
     </>
   )
 }
+
+export default App
