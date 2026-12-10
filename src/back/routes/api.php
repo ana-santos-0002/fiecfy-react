@@ -62,4 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/playlists/{id}', [PlaylistController::class, 'update'])->whereNumber('id');
     Route::delete('/playlists/{id}', [PlaylistController::class, 'destroy'])->whereNumber('id');
     Route::post('/playlists/{id}/songs', [PlaylistController::class, 'addSong'])->whereNumber('id');
+    Route::delete('/playlists/{id}/songs/{songId}', [PlaylistController::class, 'removeSong'])
+        ->whereNumber('id')
+        ->whereNumber('songId');
 });

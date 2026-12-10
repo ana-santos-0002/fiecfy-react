@@ -11,9 +11,11 @@ class AlbumResource extends JsonResource
     public function toArray(Request $request): array
     {
         $cover = $this->cover_image;
-        $coverUrl = $cover && filter_var($cover, FILTER_VALIDATE_URL)
-            ? $cover
-            : ($cover ? Storage::disk('public')->url($cover) : null);
+        $coverUrl = !$cover
+            ? null
+            : (filter_var($cover, FILTER_VALIDATE_URL)
+                ? $cover
+                : (Storage::disk('public')->exists($cover) ? Storage::disk('public')->url($cover) : null));
 
         return [
             'id' => $this->id,

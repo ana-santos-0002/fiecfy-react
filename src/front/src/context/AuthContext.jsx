@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
     try { await authService.logout() } finally { clearSession(); setUser(null) }
   }, [])
 
-  const value = useMemo(() => ({ user, loading, isAuthenticated: Boolean(getToken()), login, register, logout }), [user, loading, login, register, logout])
+  const value = useMemo(() => ({ user, loading, isAuthenticated: Boolean(user && getToken()), login, register, logout }), [user, loading, login, register, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

@@ -1,4 +1,29 @@
-const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '')
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+const API_URL = (configuredApiUrl || (import.meta.env.DEV ? '/api' : '')).replace(/\/$/, '')
+
+function resolveApiUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path
+
+  if (!API_URL) {
+    throw new Error('API não configurada: defina VITE_API_URL para este ambiente.')
+  }
+
+  if (import.meta.env.PROD) {
+    let apiOrigin
+
+    try {
+      apiOrigin = new URL(API_URL)
+    } catch {
+      throw new Error('VITE_API_URL deve conter a URL pública completa da API em produção.')
+    }
+
+    if (apiOrigin.protocol !== 'https:' || ['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'].includes(apiOrigin.hostname)) {
+      throw new Error('VITE_API_URL deve apontar para a API pública HTTPS em produção.')
+    }
+  }
+
+  return `${API_URL}${path.startsWith('/') ? path : `/${path}`}`
+}
 
 export function getToken() {
   return localStorage.getItem('fiecfy_token')
@@ -17,7 +42,7 @@ export function clearSession() {
 export async function apiRequest(path, options = {}) {
   const { headers = {}, ...config } = options
   const token = getToken()
-  const response = await fetch(/^https?:\/\//i.test(path) ? path : `${API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
+  const response = await fetch(resolveApiUrl(path), {
     ...config,
     headers: {
       Accept: 'application/json',

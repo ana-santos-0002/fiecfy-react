@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
@@ -8,23 +7,42 @@ export default function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   if (!loading && isAuthenticated) return <Navigate to="/" replace />
 
   async function handleSubmit(event) {
     event.preventDefault()
+    setError('')
+    if (!email.trim() || !password) {
+      setError('Informe seu e-mail e sua senha.')
+      return
+    }
     setSubmitting(true)
     try {
       await login(email.trim(), password)
-      toast.success('Login realizado com sucesso!')
       navigate('/', { replace: true })
-    } catch (error) {
-      toast.error(error.message || 'Não foi possível entrar. Confira suas credenciais.')
+    } catch (loginError) {
+      setError(loginError.message || 'Não foi possível entrar. Confira suas credenciais.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  return <main className="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_top,_#14532d_0%,_#09090b_48%)] px-4 py-10"><section className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950/90 p-8 shadow-2xl"><div className="mb-8 text-center"><p className="text-4xl font-black tracking-tight">fiecfy<span className="text-green-500">.</span></p><h1 className="mt-4 text-2xl font-bold text-white">Entre na sua conta</h1><p className="mt-2 text-sm text-zinc-400">Acesse suas músicas e playlists.</p></div><form onSubmit={handleSubmit} className="space-y-5"><div><label htmlFor="email" className="mb-2 block text-sm font-medium text-zinc-300">E-mail</label><input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-white outline-none transition focus:border-green-500" placeholder="seuemail@exemplo.com" /></div><div><label htmlFor="password" className="mb-2 block text-sm font-medium text-zinc-300">Senha</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-white outline-none transition focus:border-green-500" placeholder="Sua senha" /></div><button type="submit" disabled={submitting} className="w-full rounded-full bg-green-500 px-5 py-3 font-bold text-black transition hover:bg-green-400 disabled:cursor-wait disabled:opacity-60">{submitting ? 'Entrando...' : 'Entrar'}</button></form><p className="mt-6 text-center text-sm text-zinc-400">Não tem uma conta? <Link to="/register" className="font-semibold text-green-500 transition hover:text-green-400">Cadastre-se</Link></p></section></main>
+  return <main className="auth-page">
+    <section className="auth-card" aria-labelledby="login-heading">
+      <Link to="/login" className="auth-brand" aria-label="Fiecfy">fiecfy<span>.</span></Link>
+      <h1 id="login-heading">Entre na sua conta</h1>
+      <p className="auth-subtitle">Sua música está esperando por você.</p>
+      <form onSubmit={handleSubmit} className="auth-form">
+        <div className="auth-field"><label htmlFor="email">E-mail</label><input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seuemail@exemplo.com" /></div>
+        <div className="auth-field"><label htmlFor="password">Senha</label><div className="password-input"><input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Sua senha" /><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{showPassword ? <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></> : <><path d="m3 3 18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.3 10.3 0 0 0 4.2-.9" /></>}</svg></button></div></div>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        <button type="submit" disabled={submitting || loading} className="auth-submit">{submitting ? 'Entrando…' : 'Entrar'}</button>
+      </form>
+      <p className="auth-footer">Não possui uma conta? <Link to="/register">Cadastre-se</Link></p>
+    </section>
+  </main>
 }

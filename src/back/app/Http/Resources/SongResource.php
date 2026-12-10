@@ -19,9 +19,13 @@ class SongResource extends JsonResource
             'track_number' => $this->track_number,
             'is_explicit' => $this->is_explicit,
             'audio_path' => $this->audio_path,
-            'audio_url' => $this->audio_path && filter_var($this->audio_path, FILTER_VALIDATE_URL)
-                ? $this->audio_path
-                : ($this->audio_path ? Storage::disk('public')->url($this->audio_path) : null),
+            'audio_url' => !$this->audio_path
+                ? null
+                : (filter_var($this->audio_path, FILTER_VALIDATE_URL)
+                    ? $this->audio_path
+                    : (Storage::disk('public')->exists($this->audio_path)
+                        ? Storage::disk('public')->url($this->audio_path)
+                        : null)),
             'artist' => $this->whenLoaded('album', fn () => $this->album?->artist?->name ?? $this->artist),
             'album' => new AlbumResource($this->whenLoaded('album')),
         ];

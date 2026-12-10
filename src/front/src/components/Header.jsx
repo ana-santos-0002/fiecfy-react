@@ -13,8 +13,6 @@ export default Header*/
 //Header => correção do professor
 //atalho rafce
 
-import React from 'react'
-
 const Header = () => {
   return (
     <header className='sticky top-0 z-10 bg-zinc-900/90 p-4 flex items-center justify-between'>

@@ -1,16 +1,49 @@
-# React + Vite
+# Fiecfy
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Fiecfy is a React 19 + Vite + Tailwind SPA in `src/front` backed by a Laravel 12 / Sanctum API in `src/back`. The root-level Vite app is an older scaffold and is not the integrated application. The Laravel application uses MySQL; API reads for artists, albums, and songs are public, while account and playlist routes require Sanctum bearer tokens.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Backend
 
-## React Compiler
+```powershell
+cd src/back
+composer install
+Copy-Item .env.example .env   # only if .env does not exist
+php artisan key:generate      # only if APP_KEY is empty
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `src/back/.env` for your local MySQL. Then:
 
-## Expanding the ESLint configuration
+```powershell
+php artisan config:clear
+php artisan migrate:status
+php artisan migrate
+php artisan storage:link
+php artisan serve
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The local database used for this inspection already had all migrations applied. Do not run `migrate:fresh` on it. `db:seed` currently creates synthetic catalog records and additional user playlists; review its behavior and your target database contents before running it. The known demo user in the seeder is `test@example.com` / `password` only when that seeder has been run.
+
+### Frontend
+
+```powershell
+cd src/front
+npm.cmd install
+Copy-Item .env.example .env   # only if .env does not exist
+npm.cmd run dev
+```
+
+The frontend reads `VITE_API_URL` from `src/front/.env`; the local default is `http://127.0.0.1:8000/api`. For a production build, run `npm.cmd run build`.
+
+## API collection
+
+Import [the Postman collection](src/back/docs/Spotify_API.postman_collection.json). Set `baseUrl` and `token` collection variables. The collection follows the routes in `src/back/routes/api.php`.
+
+## Current execution caveats
+
+- The available runtime is PHP 8.6.0. Laravel 12 emits a `FileSessionHandler` interface warning under this runtime that the framework converts to an exception; HTTP API requests currently return 500. Use a PHP release supported by the installed Laravel dependencies (PHP 8.4 is a safe local target) or update the framework/runtime compatibility before relying on the local API.
+- The checked-in test suite is only the Laravel example tests. PHP 8.6 also produces framework deprecations in PHPUnit. The backend tests are not currently passing.
+- Public storage is configured, but there are no audio files in `storage/app/public`. A song without a verified audio file remains unplayable. Use audio you own or have permission to distribute.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Railway, Vercel, storage, and mail setup.

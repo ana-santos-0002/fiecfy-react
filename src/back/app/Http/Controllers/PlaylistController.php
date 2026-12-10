@@ -6,6 +6,7 @@ use App\Http\Requests\AddSongToPlaylistRequest;
 use App\Http\Requests\PlaylistRequest;
 use App\Http\Resources\PlaylistResource;
 use App\Models\Playlist;
+use App\Models\Song;
 use Illuminate\Http\Request;
 
 class PlaylistController extends Controller
@@ -60,6 +61,15 @@ class PlaylistController extends Controller
     {
         $playlist = $request->user()->playlists()->findOrFail($id);
         $playlist->songs()->syncWithoutDetaching([$request->validated('song_id')]);
+
+        return new PlaylistResource($playlist->load(['user', 'songs.album.artist']));
+    }
+
+    public function removeSong(Request $request, int $id, int $songId)
+    {
+        $playlist = $request->user()->playlists()->findOrFail($id);
+        Song::query()->findOrFail($songId);
+        $playlist->songs()->detach($songId);
 
         return new PlaylistResource($playlist->load(['user', 'songs.album.artist']));
     }

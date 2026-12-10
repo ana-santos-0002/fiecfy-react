@@ -1,12 +1,17 @@
-function Playlistcard (){
-    return (
-        <>
-        <h1>Happier than ever - Billie Elish</h1>
-    <img src="https://resources.tidal.com/images/e252fed0/830d/4256/b1c6/50707434f9a7/320x320.jpg" alt="" />
+import { Link } from 'react-router-dom'
+import { usePlayer } from '../context/PlayerContext'
 
-        <p>A capa do álbum mais recente de Billie Eilish, Hit Me Hard and Soft, mostra a cantora caindo em um abismo subaquático escuro em direção a uma porta branca aberta, enquanto When We All Fall Asleep, Where Do We Go? traz um fundo preto com seus olhos brancos brilhantes e Happier Than Ever exibe seu rosto chorando com cabelo loiro</p>
-        </>
-    )
+export default function PlaylistCard({ playlist }) {
+  const { playSong } = usePlayer()
+  const cover = playlist.songs?.[0]?.album?.cover_image_url
+  const songs = playlist.songs || []
+  return (
+    <article className="playlist-card group">
+      <Link to={`/playlist/${playlist.id}`} className="playlist-card-link">
+        <span className="playlist-cover">{cover ? <img src={cover} alt={`Capa de ${playlist.name}`} loading="lazy" /> : <span aria-hidden="true">♫</span>}</span>
+        <span className="playlist-card-copy"><strong>{playlist.name}</strong><small>{songs.length} {songs.length === 1 ? 'música' : 'músicas'}</small></span>
+      </Link>
+      <button type="button" className="card-play" aria-label={`Reproduzir ${playlist.name}`} disabled={!songs.length} onClick={() => songs.length && playSong(songs[0], songs)}>▶</button>
+    </article>
+  )
 }
-
-export default Playlistcard
