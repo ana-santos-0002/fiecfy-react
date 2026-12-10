@@ -8,7 +8,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && (a2dismod mpm_event 2>/dev/null || true) \
     && (a2dismod mpm_worker 2>/dev/null || true) \
-    && a2enmod mpm_prefork rewrite
+    && a2enmod mpm_prefork rewrite \
+    && for module in /etc/apache2/mods-enabled/mpm_*.load; do \
+        [ "$module" = "/etc/apache2/mods-enabled/mpm_prefork.load" ] || rm -f "$module"; \
+    done \
+    && test "$(find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.load' | wc -l)" -eq 1
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
