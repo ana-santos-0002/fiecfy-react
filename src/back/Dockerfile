@@ -12,7 +12,10 @@ RUN apt-get update \
     && for module in /etc/apache2/mods-enabled/mpm_*.load; do \
         [ "$module" = "/etc/apache2/mods-enabled/mpm_prefork.load" ] || rm -f "$module"; \
     done \
-    && test "$(find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.load' | wc -l)" -eq 1
+    && test "$(find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.load' | wc -l)" -eq 1 \
+    && apache2 -l \
+    && grep -R "LoadModule mpm_" /etc/apache2 \
+    && apachectl configtest
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
