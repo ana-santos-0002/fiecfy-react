@@ -6,7 +6,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libonig-dev unzip \
     && docker-php-ext-install mbstring pdo_mysql \
     && rm -rf /var/lib/apt/lists/* \
-    && a2enmod rewrite
+    && (a2dismod mpm_event 2>/dev/null || true) \
+    && (a2dismod mpm_worker 2>/dev/null || true) \
+    && a2enmod mpm_prefork rewrite
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
