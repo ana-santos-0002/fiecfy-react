@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         // O middleware auth:sanctum é aplicado diretamente aos grupos de rotas da API.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
